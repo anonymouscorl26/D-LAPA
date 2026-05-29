@@ -1,0 +1,43 @@
+# requirements-lapa.txt
+#
+# Reference listing of LAPA runtime dependencies.
+# With uv, you do NOT need to use this file directly.
+#
+# latent_pretraining is vendored as a git submodule (no setup.py/pyproject.toml).
+# Initialise the submodule first, then install with:
+#
+#   git submodule update --init
+#   uv sync --extra lapa-runtime
+#
+# uv resolves tux from its git source declared in [tool.uv.sources] in
+# pyproject.toml, and uses the Google find-links index for jax[cuda12].
+# The exact commits and versions are pinned in uv.lock.
+#
+# This file exists as a fallback reference for non-uv environments (e.g.
+# bare pip on a cluster where uv is unavailable).  In that case:
+#
+#   git submodule update --init
+#   pip install "jax[cuda12]==0.4.23" \
+#     --find-links https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
+#   pip install git+https://github.com/lhao499/tux.git
+#   pip install -r requirements-lapa.txt
+#   # latent_pretraining is already on sys.path via the submodule at vendor/lapa
+#
+# Verify with:
+#   lapa-geom check-runtime
+#   lapa-geom check-runtime --checkpoint-dir /path/to/LAPA-7B-openx
+
+jax[cuda12]==0.4.23
+flax==0.7.0
+optax==0.1.7
+chex==0.1.82
+einops
+transformers==4.29.2
+datasets==2.13.0
+tqdm
+ml_collections
+sentencepiece
+Pillow
+scipy>=1.11
+albumentations
+tiktoken

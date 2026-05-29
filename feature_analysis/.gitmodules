@@ -1,0 +1,3 @@
+[submodule "vendor/lapa"]
+	path = vendor/lapa
+	url = https://github.com/LatentActionPretraining/LAPA.git

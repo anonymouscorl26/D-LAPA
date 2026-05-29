@@ -1,0 +1,41 @@
+# conf/paths.yaml — machine-specific path configuration.
+#
+# Copy this file to `conf/paths.yaml` and edit for your machine.  The real
+# `conf/paths.yaml` is gitignored.  Scripts and figure modules load this file
+# via `lapa_geom.utils.paths.load_paths()`; if `conf/paths.yaml` is absent
+# they fall back to this example.  Relative paths are resolved against the
+# repository root.
+
+datasets:
+  # Raw LIBERO-100 HDF5 dataset (libero_10/, libero_90/).
+  libero_raw: /mnt/hdd/Linh/datasets/libero/raw
+  # Pre-extracted libero3 feature shards (.pt files) used by the grouped
+  # probe (Track B).  See scripts/extract_libero3_features.py.
+  libero3_features: /mnt/hdd/Linh/datasets/libero3
+  # Legacy 2-shard libero2 subset (fallback only).
+  libero2_features: /mnt/hdd/Linh/datasets/libero2/features_merged_stage1_model2_model4_hdf5_actions/z_depth_train_shard0
+  # Pre-computed LIBERO depth maps (produced by `lapa-geom generate-depth`).
+  libero_depth: /mnt/hdd/Linh/datasets/libero/generated_depth_val
+  # CALVIN dataset root (full dataset, not the debug split).
+  calvin: /mnt/hdd/Linh/lapa-geo-correlation/data/calvin_debug_dataset
+  # Pre-computed CALVIN depth maps.
+  calvin_depth: /mnt/hdd/Linh/datasets/calvin/generated_depth
+
+checkpoints:
+  # LAPA-7B-openx JAX checkpoint directory (contains tokenizer.model, vqgan/, params/).
+  lapa: /home/linhkastner/lapa/LAPA/lapa_checkpoints
+  # LAQ depth VQ-VAE PyTorch checkpoint file (.pt).
+  laq: /home/linhkastner/lapa/LAPA/laq/results/vae.25000.pt
+  # Path to the vendored LAPA source tree (latent_pretraining package).
+  # Defaults to the git submodule at vendor/lapa.
+  lapa_src: vendor/lapa
+
+downloads:
+  # Aligned pretrained-LAPA feature shards (z_rgb_train_shard0_0_*.pt).
+  pretrained_lapa: downloads/pretrained_lapa/z_rgb_train_shard0_0_libero_300k
+  # LAQ-OpenX feature shards (z_rgb_train_shard0_stage1_*.pt).
+  laq_openx: downloads/laq_openx/z_rgb_train_shard0
+
+outputs:
+  # All run artifacts, caches, and figure outputs land under this directory.
+  root: outputs

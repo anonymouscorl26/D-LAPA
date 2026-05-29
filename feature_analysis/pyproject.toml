@@ -1,0 +1,128 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lapa-geo-correlation"
+version = "0.1.0"
+description = "Measure correlations between LAPA latent action representations and geometric ground-truth motion."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24,<2",
+    "pydantic>=2.0",
+    "typer>=0.9",
+    "opencv-python-headless>=4.8",
+    "scikit-learn>=1.3",
+    "umap-learn>=0.5",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+lapa-geom = "lapa_geom.cli:app"
+
+[project.optional-dependencies]
+# Core development and testing — no LAPA runtime required.
+dev = [
+    "pytest>=7.0",
+    "pytest-mock>=3.0",
+]
+test = [
+    "pytest>=7.0",
+    "pytest-mock>=3.0",
+]
+
+# JAX-side and upstream dependencies for LAPA feature extraction.
+#
+# Install everything with a single command:
+#
+#   uv sync --extra lapa-runtime
+#
+# This covers all PyPI and git-installable packages.  The LAPA package itself
+# (latent_pretraining) is vendored as a git submodule at vendor/lapa — it has
+# no setup.py/pyproject.toml and cannot be installed as a Python package.
+# The runtime helper in src/lapa_geom/features/_lapa_runner.py adds vendor/lapa
+# to sys.path automatically on first import, so no PYTHONPATH export is needed.
+#
+# To initialise the submodule on a fresh clone:
+#   git submodule update --init
+# PyTorch + LAQ model dependencies.  torch/torchvision are installed separately
+# in the Dockerfile with the +cu121 CUDA variant so that a CPU-only installation
+# (dev, CI) does not pull GPU wheels.  Only the non-torch LAQ deps live here.
+laq-runtime = [
+    "einops>=0.7",
+    "beartype",
+    "ema-pytorch>=0.2.2",
+    "accelerate",
+    "wandb",
+    "opencv-python-headless",
+]
+
+lapa-runtime = [
+    # JAX ecosystem — pinned to match LAPA's tested versions.
+    "jax[cuda12]==0.4.23",
+    "flax==0.7.0",
+    "optax==0.1.7",
+    "chex==0.1.82",
+    "einops",
+    # jaxlib 0.4.23+cuda12.cudnn89 is compiled against cuDNN 8.9;
+    # cuDNN 9.x has an incompatible ABI — must stay on 8.x.
+    "nvidia-cudnn-cu12>=8.9,<9",
+    # HuggingFace tooling
+    "transformers==4.29.2",
+    "datasets==2.13.0",
+    "tqdm",
+    "ml_collections",
+    # Tokenizer / vision
+    "sentencepiece",
+    "Pillow",
+    "scipy>=1.11,<1.13",
+    "albumentations",
+    "tiktoken",
+    # tux — LAPA's JAX utility library (git source, see [tool.uv.sources])
+    "tux",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lapa_geom"]
+
+# ---------------------------------------------------------------------------
+# uv configuration
+# ---------------------------------------------------------------------------
+
+[tool.uv]
+# Keep the project editable so source changes are reflected immediately.
+package = true
+# JAX CUDA 12 wheels are not on PyPI — resolve them from Google's release index.
+find-links = ["https://storage.googleapis.com/jax-releases/jax_cuda_releases.html"]
+
+[tool.uv.sources]
+# tux is a git-only package (not on PyPI) — uv installs it from source and
+# pins the resolved commit in uv.lock.
+# latent_pretraining is NOT installable as a package; it is vendored at
+# vendor/lapa as a git submodule instead (see [lapa-runtime] comment above).
+tux = { git = "https://github.com/lhao499/tux.git" }
+
+# ---------------------------------------------------------------------------
+# Dependency groups (uv-native, PEP 735)
+# Used with: uv sync --group dev
+# ---------------------------------------------------------------------------
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0",
+    "pytest-mock>=3.0",
+]
+test = [
+    "pytest>=7.0",
+    "pytest-mock>=3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "lapa_runtime: marks tests that require the latent_pretraining package and a local checkpoint (deselect with -m 'not lapa_runtime')",
+    "laq_runtime: marks tests that require laq_model importable and LAQ_CHECKPOINT_PATH set (deselect with -m 'not laq_runtime')",
+    "integration: marks end-to-end integration tests that may be slow or require external resources",
+]
